@@ -1,7 +1,7 @@
 %undefine _debugsource_packages
 
 Name:           libfprint-tod-goodix-55a2
-Version:        0.1.2
+Version:        0.1.3
 Release:        1%{?dist}
 Summary:        Goodix 27c6:55a2 fingerprint reader support for fprintd
 
@@ -63,6 +63,12 @@ systemctl try-restart fprintd.service >/dev/null 2>&1 || :
 %{_tmpfilesdir}/goodix55a2.conf
 
 %changelog
+* Sat Dec 19 2026 mFat <newmfat@gmail.com> - 0.1.3-1
+- Fewer false rejects: SIFT ratio test 0.80, templates learn from confident matches
+- Never persist an unconfirmed baseline; wait for the image to settle after open
+- Reconnect to the sensor after suspend/resume
+- Capture once the press stops spreading
+
 * Sun Oct 11 2026 mFat <newmfat@gmail.com> - 0.1.2-1
 - Tie the saved no-finger baseline to the chip config and recover from stale baselines
 
