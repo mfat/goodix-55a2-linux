@@ -4,3 +4,5 @@ __pycache__/
 systemd/goodix55a2-bridge.service
 *.tar.gz
 captures*/
+selinux/*.mod
+selinux/*.pp
