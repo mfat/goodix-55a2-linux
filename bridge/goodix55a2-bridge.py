@@ -66,6 +66,8 @@ RECALIBRATE_AFTER = 5.0   # seconds of static frames without a lift before re-ba
 SAME_PLACEMENT_MAX = 20.0 # ridge energy between two frames of one resting finger (moved: ~100)
 RESTING_MAX = 15.0        # after this long, a "resting finger" is treated as a stale baseline
 SETTLE_FRAMES = 12        # max frames to wait for the image to settle after opening
+PRESS_FRAMES = 6          # max frames (~45 ms each) to wait for a press to stop spreading
+PRESS_RISE = 1.0          # ridge energy still rising by more than this: not settled yet
 REOPEN_TRIES = 5          # attempts to reopen the sensor after it vanished (suspend/resume)
 
 F_MSG, F_TLS, F_TLS_DATA = 0xA0, 0xB0, 0xB2
@@ -437,6 +439,17 @@ class Bridge:
             img = self.sensor.image()
         return img, ridge_energy(img - self.calib)
 
+    def settled_press(self, e):
+        """Next frames until the ridge energy stops rising, i.e. the finger has landed.
+        A frame taken while the press still spreads shows only part of the finger."""
+        img, e2 = self.frame()
+        for _ in range(PRESS_FRAMES - 1):
+            if e2 - e <= PRESS_RISE:
+                break
+            e = e2
+            img, e2 = self.frame()
+        return img, e2
+
     def same_placement(self, img):
         """True if img shows the finger resting where the last touch was captured."""
         return (self.last_capture is not None
@@ -474,8 +487,7 @@ class Bridge:
                 if e < FINGER_OFF / 2:
                     self.calib = 0.95 * self.calib + 0.05 * img   # track slow drift
             elif lifted and e > FINGER_ON:
-                time.sleep(0.05)                                   # let the finger settle
-                img, e = self.frame()
+                img, e = self.settled_press(e)
                 if e > FINGER_ON:
                     self.last_capture = img
                     reply(conn, "FINGER 1")

@@ -5,12 +5,15 @@ Stop the bridge first, it holds the sensor:
 
   sudo systemctl stop goodix55a2-bridge
   sudo python3 tools/collect.py captures right-index 30
+  sudo python3 tools/collect.py captures right-index 30 10   # + 10 frames after each capture
   sudo python3 tools/collect.py captures left-index 30
   sudo systemctl start goodix55a2-bridge
 
 Each touch is saved as captures/<label>/<n>.npy, the same 8-bit image the
 bridge matches. Lift the finger between touches and vary the placement a bit,
-as you would when unlocking.
+as you would when unlocking. With a burst count, the frames that follow each
+capture (finger still down) go to captures/<label>/<n>.burst.npz, to check
+whether a later frame would match better than the one the bridge takes.
 """
 import os
 import pathlib
@@ -20,6 +23,7 @@ import tempfile
 import time
 
 out, label, count = sys.argv[1], sys.argv[2], int(sys.argv[3])
+burst = int(sys.argv[4]) if len(sys.argv) > 4 else 0
 # Keep the baseline and templates away from the live state in /var/lib/goodix55a2.
 os.environ["GOODIX_STATE"] = tempfile.mkdtemp(prefix="goodix55a2-collect-")
 os.environ.pop("GOODIX_DEBUG_DIR", None)
@@ -70,6 +74,15 @@ try:
         except BlockingIOError:
             pass
         np.save(dest / f"{i:03d}.npy", u8)
+        if burst:
+            t0, frames, energy, times = time.monotonic(), [], [], []
+            for _ in range(burst):
+                img, e = _frame()
+                frames.append(bridge.to_u8(img - b.calib))
+                energy.append(e)
+                times.append(time.monotonic() - t0)
+            np.savez(dest / f"{i:03d}.burst.npz", frames=np.array(frames),
+                     energy=np.array(energy), times=np.array(times))
         n = len(b.matcher.features(u8)[0])
         print(f"\n  saved {dest / f'{i:03d}.npy'} ({n} keypoints)", flush=True)
 finally:

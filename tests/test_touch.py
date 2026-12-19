@@ -101,6 +101,13 @@ class TouchTest(unittest.TestCase):
         lines = self.peer.recv(4096).decode().split()
         self.assertEqual(lines, ["FINGER", "0", "FINGER", "1"])
 
+    def test_capture_waits_for_press_to_settle(self):
+        rising = [EMPTY + k * (finger() - EMPTY) for k in (0.3, 0.6, 0.9, 1.0, 1.0)]
+        b = self.make([EMPTY, EMPTY, EMPTY] + rising + [finger()])
+        b.ensure_sensor()
+        b.wait_touch(self.conn)
+        np.testing.assert_allclose(b.last_capture, finger(), atol=1.0)
+
     def test_resting_finger_is_not_taken_as_baseline(self):
         bridge.RECALIBRATE_AFTER = 0.0
         bridge.RESTING_MAX = 3600.0
