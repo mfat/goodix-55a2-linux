@@ -34,7 +34,7 @@ jobs:
     steps:
       - name: Install build dependencies
         run: |
-          dnf install -y dnf-plugins-core git rpm-build rpmdevtools gcc make pkgconf glib2-devel systemd-rpm-macros
+          dnf install -y dnf-plugins-core git rpm-build rpmdevtools gcc make pkgconf glib2-devel systemd-rpm-macros checkpolicy policycoreutils
           dnf copr enable -y grahamwhiteuk/libfprint-tod
           dnf install -y libfprint-tod-devel
       - uses: actions/checkout@v4
