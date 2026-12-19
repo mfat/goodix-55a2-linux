@@ -1,7 +1,7 @@
 %undefine _debugsource_packages
 
 Name:           libfprint-tod-goodix-55a2
-Version:        0.1.3
+Version:        0.1.4
 Release:        1%{?dist}
 Summary:        Goodix 27c6:55a2 fingerprint reader support for fprintd
 
@@ -77,6 +77,9 @@ fi
 %{_datadir}/selinux/packages/goodix55a2.pp
 
 %changelog
+* Sat Dec 19 2026 mFat <newmfat@gmail.com> - 0.1.4-1
+- Add an SELinux policy so confined fprintd can reach the bridge socket
+
 * Sat Dec 19 2026 mFat <newmfat@gmail.com> - 0.1.3-1
 - Fewer false rejects: SIFT ratio test 0.80, templates learn from confident matches
 - Never persist an unconfirmed baseline; wait for the image to settle after open
