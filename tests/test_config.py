@@ -9,8 +9,12 @@ import types
 import unittest
 
 # The bridge imports cv2/numpy/usb at module level; the config code needs none of them.
+# Stub only what is missing, so tests that need the real modules still get them.
 for name in ("cv2", "numpy", "usb", "usb.core", "usb.util"):
-    sys.modules.setdefault(name, types.ModuleType(name))
+    try:
+        importlib.import_module(name)
+    except ImportError:
+        sys.modules.setdefault(name, types.ModuleType(name))
 
 _path = pathlib.Path(__file__).resolve().parent.parent / "bridge" / "goodix55a2-bridge.py"
 _spec = importlib.util.spec_from_loader("bridge", loader=None)

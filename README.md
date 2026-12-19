@@ -20,7 +20,10 @@ fprintd ─ libfprint-tod ─ goodix55a2 TOD module ──(UNIX socket, root onl
   framing, TLS-PSK session, chip config, image capture (56×176, 12-bit) and
   touch detection. It also does the matching: SIFT features + RANSAC with a
   similarity transform, against templates stored in `/var/lib/goodix55a2`.
-  libfprint's own NBIS matcher can't match images this small.
+  libfprint's own NBIS matcher can't match images this small. The sensor
+  sees only a strip of the finger, so every touch that matches with margin
+  (15+ inliers) is added to the template, up to 30 learned touches; it
+  improves with use. Vary the finger placement while enrolling.
 - **`tod/goodix55a2.c`** is a libfprint TOD driver. For every enroll,
   verify or identify it opens a new connection to the bridge and sends one
   request. fprintd stores only a template ID in the print.
@@ -49,9 +52,11 @@ Bridge protocol (one request per connection, line based):
   other.
 - **Security model:** anything that can write to `/run/goodix55a2/bridge.sock`
   can answer fprintd's match requests, so the directory is root-only (0700).
-  The matcher is a heuristic. In testing, other fingers scored 0–3 inliers and
-  the enrolled finger 15–90, with the match threshold at 12. Treat it as a
-  convenience feature, not a high-assurance biometric.
+  The matcher is a heuristic. In testing, other fingers scored 0–6 inliers and
+  overlapping touches of the enrolled finger 15–90, with the match threshold
+  at 12. Because matched touches are learned, a false accept would also be
+  added to the template. Treat it as a convenience feature, not a
+  high-assurance biometric.
 - No warranty: see [LICENSE](LICENSE).
 
 ## Install
