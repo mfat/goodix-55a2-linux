@@ -15,6 +15,8 @@ try:
     import usb.core
 except ImportError:
     raise unittest.SkipTest("needs cv2, numpy and pyusb")
+if not hasattr(np, "ndarray"):    # test_config.py stubbed it out because it is missing
+    raise unittest.SkipTest("needs cv2, numpy and pyusb")
 
 _path = pathlib.Path(__file__).resolve().parent.parent / "bridge" / "goodix55a2-bridge.py"
 _spec = importlib.util.spec_from_loader("bridge_touch", loader=None)
